@@ -6,7 +6,7 @@ The pictures use made-up data. [Back to the README](../../README.md).
 
 <table>
   <tr>
-    <td width="50%"><img src="features/overview.webp" alt="See what every agent is running"></td>
+    <td width="50%"><img src="features/overview.webp" alt="See what your swarms are doing"></td>
     <td width="50%"><img src="features/kinds.webp" alt="Tell swarm workers from subagents"></td>
   </tr>
   <tr>
@@ -15,7 +15,7 @@ The pictures use made-up data. [Back to the README](../../README.md).
   </tr>
   <tr>
     <td width="50%"><img src="features/machines.webp" alt="See swarms on your other machines"></td>
-    <td width="50%"><img src="cover.webp" alt="herdr-agy-swarm cover"></td>
+    <td width="50%"><img src="cover.webp" alt="agy-swarm for Herdr cover"></td>
   </tr>
 </table>
 
