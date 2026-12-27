@@ -73,6 +73,7 @@ It makes no network requests of its own and changes none of Antigravity's files.
 
 ## Limits
 
+- It works in the Herdr desktop app, not in the Herdr TUI.
 - macOS and Linux. Agents running on Windows itself aren't covered.
 - Antigravity doesn't document these files, so an update can break the mod. Built against `agy` 1.5.27 and Herdr 0.1.21.
 - It lists the subagents the main agent started, not the ones swarm workers start.
