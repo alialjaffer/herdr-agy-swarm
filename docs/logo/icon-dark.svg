@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="#2C2A3A"/>
+  <!-- Wings -->
+  <ellipse cx="266" cy="610" rx="122" ry="82" transform="rotate(24 266 610)" fill="#8E9CE6"/>
+  <ellipse cx="758" cy="610" rx="122" ry="82" transform="rotate(-24 758 610)" fill="#8E9CE6"/>
+  <!-- Antennae -->
+  <path d="M452 350 Q440 256 384 226 M572 350 Q584 256 640 226" fill="none" stroke="#FFF6DF" stroke-width="24" stroke-linecap="round"/>
+  <circle cx="380" cy="224" r="32" fill="#E5A52E"/>
+  <circle cx="644" cy="224" r="32" fill="#E5A52E"/>
+  <!-- Bee rising from the bottom edge -->
+  <path d="M322 924 V510 A190 190 0 0 1 702 510 V924 Z" fill="#FFF6DF"/>
+  <rect x="322" y="686" width="380" height="72" fill="#E5A52E"/>
+  <rect x="322" y="830" width="380" height="72" fill="#E5A52E"/>
+  <circle cx="460" cy="500" r="24" fill="#2C2A3A"/>
+  <circle cx="564" cy="500" r="24" fill="#2C2A3A"/>
+  <path d="M476 556 q36 38 72 0" fill="none" stroke="#2C2A3A" stroke-width="22" stroke-linecap="round"/>
+</svg>

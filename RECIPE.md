@@ -8,20 +8,21 @@ Herdr's Agents panel, where every Antigravity (`agy`) agent also lists the `/swa
 
 The panel fills the agents block of the sidebar and looks like the shipped `agents` mod: 30px agent rows in "Needs you", "Done", "Working" and "Idle" groups, or by space. Under an Antigravity agent, 26px rows on a tree line:
 
-1. The swarm's title, with "2 working", "1 failed", "No progress", "Waiting" or "Done" at the right. Subagents without a swarm have no title row.
-2. One row per live session: its name, what it is doing in `dim`, and a status mark.
-3. "Ended N", closed at first, with the workers that were removed and the subagents that have reported.
+1. The swarm: a 12px icon of three hexagons, the swarm's title, and "2 working", "1 failed", "No progress", "Waiting" or "Done" at the right.
+2. One row per live worker: its `@name`, what it is doing in `dim`, and a status mark.
+3. "Ended N", closed at first, with the workers that were removed.
+4. Below it, the same three parts for subagents: a branch icon and "Subagents", their plain names, and an "Ended N" with those that have reported.
 
-A folded agent shows a chevron and its number of workers and subagents, or `2/5` while two of five work.
+An agent with only one of the two shows only that list. A folded agent shows a chevron, then each icon with its number of sessions, or `2/5` while two of five work.
 
-The inspector is a 940 by 640 dialog on `popover`. The header has the title, the state, "Go to its terminal" and close. A 270px list on the left holds Board, the coordinator (or "main agent") and every session. The right side shows the board's posts as Markdown, or the chosen session's log: what it was told in `dim`, what it said as Markdown, and one line per tool call with its time. A text field sits at the bottom.
+The inspector is a 940 by 640 dialog on `popover`. The header has the title, the state, "Go to its terminal" and close. A 270px list on the left holds Board, the coordinator (or "main agent"), then the workers and the subagents under their own headings. The right side shows the board's posts as Markdown, or the chosen session's log: what it was told in `dim`, what it said as Markdown, and one line per tool call with its time. A text field sits at the bottom.
 
 ## How it behaves
 
 - **Working:** a spinner in `working`, and the current tool call. **Waiting:** a ring; the session is asleep on the board. **No progress:** a ring; mid-turn, but nothing logged for 10 minutes. **Failed:** a `!` in `blocked` and the error. **Ended:** no mark, `dim`.
 - A failed swarm worker moves its agent to "Needs you". A failed subagent doesn't, because its error goes back to the agent that started it.
 - An agent opens by itself while its sessions work or a worker has failed. Clicking the chevron or the agent's icon folds or opens it, and that choice is kept per conversation.
-- Clicking the title opens the board. Clicking a session opens its log. Hovering one shows its task, activity, model and last post.
+- Clicking the swarm's title opens the board. Clicking a session opens its log. Hovering one shows whether it is a swarm worker or a subagent, its task, activity, model and last post.
 - The inspector refreshes every 3 seconds and stays at the newest entry unless you have scrolled up. It shows 30 entries, and "Show earlier" adds 30.
 - Enter in the text field sends the text to the agent's terminal. Herdr refuses while the agent is asking you something, and the reason shows beside the field.
 - With the sidebar folded to a rail, the panel is the shipped one.
@@ -31,7 +32,7 @@ The inspector is a 940 by 640 dialog on `popover`. The header has the title, the
 - `mods/agy-swarm/main.js`: the shipped `agents` mod (Apache-2.0) with calls to the files below.
 - `swarm.js`: two `sh` scripts that read Antigravity's files, and the functions that turn them into sessions and states. It has no Herdr imports, so Node can test it.
 - `watch.js`: polls every machine that has an Antigravity agent. `rows.js`: the tree. `inspector.js`: the dialog, opened with `openOverlay` on this same mod and an `inspect` prop.
-- From `herdr`: `agents`, `terminals`, `exec` with `on`, `hc get`, `hc send`, `openOverlay`, and `run("pane.focus")`. Icons come from the shipped `workspace-chrome` mod.
+- From `herdr`: `agents`, `terminals`, `exec` with `on`, `hc get`, `hc send`, `openOverlay`, and `run("pane.focus")`. `swarm.svg` and `subagent.svg` are its own icons; the others come from the shipped `workspace-chrome` mod.
 - The layout's agents block becomes `{ "mod": "agy-swarm" }`.
 
 Files, under `~/.gemini/antigravity-cli/`:

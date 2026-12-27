@@ -205,7 +205,8 @@ export function describe({ id, title, roster, plan, posts, subagents }, logs, no
     const log = logs.get(m.conversation_id);
     const post = latest.get(name);
     return {
-      id: m.conversation_id, name, model: m.model ?? "",
+      // "@name" is what the swarm calls it on its board.
+      id: m.conversation_id, name: `@${name}`, model: m.model ?? "",
       // The monitor and the narrator watch the swarm; they don't do its work.
       kind: (m.role && m.role !== "worker") || /^(monitor|narrator)(-\d+)?$/.test(name) ? "watcher" : "worker",
       state: m.killed ? "ended" : progress(log, now),
@@ -225,20 +226,30 @@ export function describe({ id, title, roster, plan, posts, subagents }, logs, no
       activity: log?.activity ?? "", error: log?.error ?? "", task: record.subagentDescriptor?.typeName ?? "", post: "",
     };
   });
-  const sessions = [...workers, ...helpers].sort((a, b) => ORDER.indexOf(a.state) - ORDER.indexOf(b.state)
-    || (a.kind === "watcher") - (b.kind === "watcher") || a.name.localeCompare(b.name));
+  const finalPost = posts.at(-1);
+  const signedOff = finalPost?.agent === "coordinator" && /^\s*(@\S+\s+)*\[done\]/i.test(finalPost.text ?? "");
+  const groups = [
+    ...(roster ? [group("swarm", title || "Swarm", workers, signedOff ? "done" : "waiting")] : []),
+    ...(helpers.length ? [group("subagents", "Subagents", helpers, "done")] : []),
+  ];
+  // A subagent's error goes back to the agent that started it. A worker's stays until somebody acts.
+  const states = groups.map(g => g.kind === "subagents" && g.state === "failed" ? "done" : g.state);
+  return {
+    id, swarm: Boolean(roster), posts: finalPost?.seq ?? 0, groups,
+    working: groups.reduce((sum, g) => sum + g.working, 0),
+    state: ["failed", "working", "stalled", "waiting", "done"].find(state => states.includes(state)),
+  };
+}
 
+// Sessions of one kind, the most urgent first. idle: what the group is when nothing in it needs attention.
+function group(kind, title, sessions, idle) {
+  sessions.sort((a, b) => ORDER.indexOf(a.state) - ORDER.indexOf(b.state)
+    || (a.kind === "watcher") - (b.kind === "watcher") || a.name.localeCompare(b.name));
   const own = sessions.filter(s => s.kind !== "watcher");
   const working = own.filter(s => s.state === "working").length;
-  // A subagent's error goes back to the agent that started it. A worker's stays until somebody acts.
-  const failed = workers.filter(s => s.state === "failed").length;
-  const finalPost = posts.at(-1);
-  const done = !roster || (finalPost?.agent === "coordinator" && /^\s*(@\S+\s+)*\[done\]/i.test(finalPost.text ?? ""));
-  return {
-    id, swarm: Boolean(roster), title: roster ? title || "Swarm" : "", posts: finalPost?.seq ?? 0,
-    sessions, working, failed, total: own.length,
-    state: failed ? "failed" : working ? "working" : own.some(s => s.state === "stalled") ? "stalled" : done ? "done" : "waiting",
-  };
+  const failed = sessions.filter(s => s.state === "failed").length;
+  const state = failed ? "failed" : working ? "working" : own.some(s => s.state === "stalled") ? "stalled" : idle;
+  return { kind, title, sessions, working, failed, total: own.length, state };
 }
 
 // A log as the inspector lists it: what the session was told, said and ran.

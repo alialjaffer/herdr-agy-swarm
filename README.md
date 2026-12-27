@@ -1,16 +1,35 @@
-# Antigravity swarms and subagents for Herdr
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/dark.svg">
+    <img src="docs/logo/light.svg" alt="herdr-agy-swarm" width="660">
+  </picture>
+</h1>
 
 A mod for the [Herdr](https://herdr.dev) desktop app. Its Agents panel shows what each Antigravity (`agy`) agent is running: the `/swarm` it coordinates and the subagents it started. Click any of them to read its log.
 
-![The Agents panel with a swarm and a subagent open under their agents](preview.png)
+![The Agents panel, with an agent's swarm and its subagents listed under it](docs/screenshots/features/overview.webp)
 
-- Each agent folds. It opens by itself while its swarm or subagents work, and remembers when you fold or open it.
-- Each session shows whether it is working, waiting, stalled, failed or ended, and what it is doing now.
-- A swarm worker that stops on an error, such as running out of quota, moves its agent to "Needs you".
-- The inspector shows the swarm's message board and each session's log, and sends messages to the main agent.
-- It works for agents on your other machines too (`hc machine ls`).
+*The pictures use made-up data. There are [more in the gallery](docs/screenshots/README.md).*
 
-![The inspector, with the swarm's message board](inspector.png)
+## Features
+
+- Swarm workers and subagents in separate lists, each with its own icon and count. Workers have the `@name` they use on the board
+- What each one is doing now, and whether it is working, waiting, stalled, failed or ended
+- A swarm worker that stops on an error, such as running out of quota, moves its agent to "Needs you"
+- Agents fold to one line. They open by themselves while something works, and remember when you fold or open them
+- An inspector with the swarm's message board and the log of every session, where you can also message the main agent
+- Agents on your other machines too (`hc machine ls`)
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/features/kinds.webp" alt="Tell swarm workers from subagents"></td>
+    <td width="50%"><img src="docs/screenshots/features/needs-you.webp" alt="Know when a worker stops on an error"></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/features/board.webp" alt="Read the swarm's message board"></td>
+    <td width="50%"><img src="docs/screenshots/features/log.webp" alt="Open the log of any session"></td>
+  </tr>
+</table>
 
 ## Install
 

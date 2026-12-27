@@ -4,7 +4,7 @@ import { h_flex, v_flex, Input, InputState, ScrollHandle, TextView } from "gpui-
 import { agents, checking, closeOverlay, hc, props, run } from "herdr";
 import { describe, logsToRead, readLog, transcript } from "./swarm.js";
 import { readConversations, readLogs } from "./watch.js";
-import { STATUS, sessionText, treeColor, treeText } from "./rows.js";
+import { KIND, STATUS, groupIcon, groupText, sessionText, stateColor } from "./rows.js";
 
 const REFRESH = 3000;
 const PAGE = 30;
@@ -50,7 +50,7 @@ export class Inspector {
           this.posts = conversation.posts;
           this.raw = raw;
           this.error = this.tree ? null : "No swarm or subagents in this conversation.";
-          this.selected ??= this.tree?.swarm ? BOARD : this.tree?.sessions[0]?.id ?? null;
+          this.selected ??= this.tree?.swarm ? BOARD : this.tree?.groups[0]?.sessions[0]?.id ?? null;
         }
       } catch (error) { this.error = `Couldn't read it: ${error?.message ?? error}`; }
       this.reading = false;
@@ -105,12 +105,16 @@ export class Inspector {
       .child(div().flex_none().max_w(130).truncate().text_color(dim ? t.dim : t.foreground).child(name))
       .child(div().flex_1().min_w(0).truncate().text_size(11.5).text_color(t.dim).child(detail))
       .when(Boolean(status), el => el.child(this.view.status(t, { status }, true)));
-    const { swarm, sessions, posts, id } = this.tree;
+    const { swarm, groups, posts, id } = this.tree;
     const agent = agents().find(a => a.address === props().terminal);
     return v_flex().id("agy-side").w(270).h_full().flex_none().p(8).gap(1).border_r(1).border_color(t.border).overflow_y_scrollbar().mode("hover")
       .when(swarm, el => el.child(row(BOARD, "Board", `${posts} posts`)))
       .child(row(id, swarm ? "coordinator" : "main agent", "", agent?.status))
-      .children(sessions.map(s => row(s.id, s.name, s.state === "ended" ? "Ended" : sessionText(s), STATUS[s.state], s.state === "ended")));
+      .children(groups.flatMap(({ kind, sessions }) => [
+        h_flex().id(`agy-side-${kind}`).h(28).mt(8).px(10).gap(6).flex_none().items_center().text_size(11.5).text_color(t.dim)
+          .child(svg(groupIcon(kind)).size(12).flex_none()).child(kind === "swarm" ? "Swarm" : "Subagents"),
+        ...sessions.map(s => row(s.id, s.name, s.state === "ended" ? "Ended" : sessionText(s), STATUS[s.state], s.state === "ended")),
+      ]));
   }
 
   text(t, id, body) {
@@ -136,12 +140,12 @@ export class Inspector {
   }
 
   main(t) {
-    const session = this.tree.sessions.find(s => s.id === this.selected);
+    const session = this.tree.groups.flatMap(g => g.sessions).find(s => s.id === this.selected);
     const all = this.selected === BOARD ? this.board(t) : this.log(t);
     const entries = all.slice(-this.shown);
     const earlier = all.length > entries.length;
     this.count = entries.length + (earlier ? 1 : 0);
-    const facts = session ? [session.task, session.model, session.state === "ended" ? "Ended" : sessionText(session)].filter(Boolean).join(" · ") : "";
+    const facts = session ? [KIND[session.kind], session.task, session.model, session.state === "ended" ? "Ended" : sessionText(session)].filter(Boolean).join(" · ") : "";
     return v_flex().flex_1().min_w(0).h_full()
       .when(Boolean(facts), el => el.child(div().flex_none().px(16).py(9).border_b(1).border_color(t.border).text_size(11.5).text_color(t.dim).child(facts)))
       .child(v_flex().id("agy-main").flex_1().min_h(0).px(16).overflow_y_scrollbar().mode("hover").track_scroll(this.scroll)
@@ -154,10 +158,11 @@ export class Inspector {
   render(t) {
     const { overlay, pane } = props();
     const tree = this.tree;
-    return v_flex().size_full().min_h(0).bg(t.popover).text_color(t.foreground)
+    const lead = tree?.groups[0];
+    return v_flex().size_full().min_h(0).text_color(t.foreground)
       .child(h_flex().h(46).flex_none().px(16).gap(10).items_center().border_b(1).border_color(t.border)
-        .child(div().min_w(0).truncate().text_size(14).font_semibold().child(tree?.swarm ? tree.title : "Subagents"))
-        .child(div().flex_1().text_size(12).text_color(tree ? treeColor(t, tree.state) : t.dim).child(tree ? treeText(tree) : ""))
+        .child(div().min_w(0).truncate().text_size(14).font_semibold().child(lead?.title ?? ""))
+        .child(div().flex_1().text_size(12).text_color(stateColor(t, lead?.state)).child(lead ? groupText(lead) : ""))
         .child(this.button(t, "agy-terminal", "terminal", "Go to its terminal", () => { closeOverlay(overlay); run("pane.focus", { pane }); }))
         .child(this.button(t, "agy-close", "x", "Close", () => closeOverlay(overlay))))
       .child(tree ? h_flex().flex_1().min_h(0).items_start().child(this.side(t)).child(this.main(t))

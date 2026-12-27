@@ -52,9 +52,10 @@ test("a swarm lists its members by urgency and leaves the coordinator out", () =
     q: log([{ type: "ERROR_MESSAGE", status: "ERROR", error: "quota" }]), s: log([{ ...plan(["run_command"]), created_at: ago(900) }]),
   }).map(([id, raw]) => [id, readLog(raw)]));
   const tree = describe(conversation, logs, NOW);
-  assert.deepEqual(tree.sessions.map(s => [s.name, s.state]),
-    [["quota", "failed"], ["api", "working"], ["monitor", "working"], ["stuck", "stalled"], ["ui", "waiting"], ["old", "ended"]]);
-  assert.deepEqual([tree.state, tree.working, tree.failed, tree.total], ["failed", 1, 1, 5]);
+  const [swarm] = tree.groups;
+  assert.deepEqual(swarm.sessions.map(s => [s.name, s.state]),
+    [["@quota", "failed"], ["@api", "working"], ["@monitor", "working"], ["@stuck", "stalled"], ["@ui", "waiting"], ["@old", "ended"]]);
+  assert.deepEqual([tree.state, swarm.title, swarm.working, swarm.failed, swarm.total], ["failed", "Coupons", 1, 1, 5]);
 });
 
 test("a subagent has ended once it has replied, though its record stays alive", () => {
@@ -62,9 +63,24 @@ test("a subagent has ended once it has replied, though its record stays alive", 
   const conversation = { id: "c", title: "", roster: null, plan: null, posts: [], subagents: [record("one"), record("two")] };
   const logs = new Map([["one", readLog(log([reply("3 words.")]))], ["two", readLog(log([plan(["read_file"])]))]]);
   const tree = describe(conversation, logs, NOW);
-  assert.deepEqual(tree.sessions.map(s => [s.name, s.state]), [["two", "working"], ["one", "ended"]]);
+  assert.deepEqual(tree.groups.map(g => g.kind), ["subagents"]);
+  assert.deepEqual(tree.groups[0].sessions.map(s => [s.name, s.state]), [["two", "working"], ["one", "ended"]]);
   assert.equal(tree.swarm, false);
   assert.equal(describe({ ...conversation, subagents: [] }, logs, NOW), null);
+});
+
+test("a swarm and subagents stay apart, and only a worker's failure needs you", () => {
+  const broken = readLog(log([{ type: "ERROR_MESSAGE", status: "ERROR", error: "quota" }]));
+  const conversation = {
+    id: "c", title: "T", plan: null, posts: [], roster: { api: { conversation_id: "a", role: "worker" } },
+    subagents: [{ conversationId: "s", state: "SUBAGENT_STATE_ALIVE", subagentDescriptor: { role: "Research" } }],
+  };
+  const resting = readLog(log([reply("Done.")]));
+  const tree = describe(conversation, new Map([["a", resting], ["s", broken]]), NOW);
+  assert.deepEqual(tree.groups.map(g => [g.kind, g.state, g.sessions.map(s => s.name)]),
+    [["swarm", "waiting", ["@api"]], ["subagents", "failed", ["Research"]]]);
+  assert.equal(tree.state, "waiting");
+  assert.equal(describe(conversation, new Map([["a", broken], ["s", resting]]), NOW).state, "failed");
 });
 
 test("the shell scripts read a conversation from disk", { skip: process.platform === "win32" }, () => {

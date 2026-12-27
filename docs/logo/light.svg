@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="260" viewBox="0 0 960 260">
+  <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF8E7"/><stop offset="1" stop-color="#F2CE7E"/></linearGradient>
+  <rect x="6" y="6" width="948" height="248" rx="34" fill="url(#g)"/>
+  <g transform="translate(26,12) scale(0.23)">
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="#FFFDF6"/>
+  <!-- Wings -->
+  <ellipse cx="266" cy="610" rx="122" ry="82" transform="rotate(24 266 610)" fill="#8E9CE6"/>
+  <ellipse cx="758" cy="610" rx="122" ry="82" transform="rotate(-24 758 610)" fill="#8E9CE6"/>
+  <!-- Antennae -->
+  <path d="M452 350 Q440 256 384 226 M572 350 Q584 256 640 226" fill="none" stroke="#2C2A3A" stroke-width="24" stroke-linecap="round"/>
+  <circle cx="380" cy="224" r="32" fill="#E5A52E"/>
+  <circle cx="644" cy="224" r="32" fill="#E5A52E"/>
+  <!-- Bee rising from the bottom edge -->
+  <path d="M322 924 V510 A190 190 0 0 1 702 510 V924 Z" fill="#2C2A3A"/>
+  <rect x="322" y="686" width="380" height="72" fill="#E5A52E"/>
+  <rect x="322" y="830" width="380" height="72" fill="#E5A52E"/>
+  <circle cx="460" cy="500" r="24" fill="#FFF6DF"/>
+  <circle cx="564" cy="500" r="24" fill="#FFF6DF"/>
+  <path d="M476 556 q36 38 72 0" fill="none" stroke="#FFF6DF" stroke-width="22" stroke-linecap="round"/>
+  </g>
+  <text x="278" y="138" fill="#2C2A3A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Rounded', 'Helvetica Neue', sans-serif" font-size="76" font-weight="800" letter-spacing="-2">herdr-agy-swarm</text>
+  <text x="281" y="188" fill="#5C5768" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif" font-size="24" font-weight="500">Antigravity swarms and subagents, in Herdr</text>
+</svg>

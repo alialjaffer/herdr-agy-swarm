@@ -8,7 +8,7 @@ import { View, div, image, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { agents, terminals, panes, focused, spaces, run, theme, shared, setShared, setAgentOrder, openOverlay, closeOverlay, props, window, layout } from "herdr";
 import { Inspector } from "./inspector.js";
-import { STATUS, isFolded, toggleFolded, treeRows } from "./rows.js";
+import { STATUS, foldedCounts, isFolded, toggleFolded, treeRows } from "./rows.js";
 import { Watch } from "./watch.js";
 
 function find(node, id) {
@@ -275,13 +275,12 @@ export default class Agents extends View {
       const tree = collapsed ? undefined : this.watch.get(a.address);
       const r = row(a, i, subs, tree);
       if (this.isFolded(a.address)) return [r];
-      return [r, ...(tree ? treeRows(this, t, a, tree, subs.length > 0) : []), ...subs.map((s) => this.subRow(t, s, shown, byPriority))];
+      return [r, ...(tree ? treeRows(this, t, a, tree) : []), ...subs.map((s) => this.subRow(t, s, shown, byPriority))];
     };
 
     // The fold chevron; folded, the count too, colored by the most urgent one.
     const fold = (a, subs, tree) => {
       const sts = [...subs.map((s) => kidStatus(s.t, this.listed)), ...(tree ? [STATUS[tree.state]] : [])];
-      const count = subs.length + (tree?.total ?? 0);
       const top = sts.reduce((m, s) => ((RANK[s] ?? 0) > (RANK[m] ?? 0) ? s : m), null);
       const open = !this.isFolded(a.address);
       return div()
@@ -302,7 +301,8 @@ export default class Agents extends View {
           cx.notify();
         })
         .child(svg(`mods/workspace-chrome/chevron-${open ? "down" : "right"}.svg`).size(11).flex_none())
-        .when(!open, (el) => el.child(tree?.working ? `${tree.working}/${count}` : String(count)));
+        .when(!open && subs.length > 0, (el) => el.child(String(subs.length)))
+        .when(!open && Boolean(tree), (el) => el.children(foldedCounts(t, tree)));
     };
 
     // A row reads "space \u00b7 detail": the detail is a tab someone named or the
