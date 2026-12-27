@@ -1,0 +1,4 @@
+.DS_Store
+# Written by Herdr when it loads the mod
+gpui-kit.d.ts
+jsconfig.json
