@@ -1,7 +1,7 @@
 <h1 align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/dark.svg">
-    <img src="docs/logo/light.svg" alt="herdr-agy-swarm" width="660">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/dark.png">
+    <img src="docs/logo/light.png" alt="agy-swarm for Herdr" width="660">
   </picture>
 </h1>
 
